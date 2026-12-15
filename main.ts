@@ -49,8 +49,11 @@ const out = [cols.map(field).join(",")];
 const cells = new Array(cols.length);
 for (const pairs of flatRows) {
   cells.fill("");
-  for (let i = 0; i < pairs.length; i += 2) cells[index.get(pairs[i])] = pairs[i + 1];
-  out.push(cells.map(field).join(","));
+  // Revised after timing the practice case: quote each cell as it is
+  // placed, so the row needs no second map pass over every column.
+  for (let i = 0; i < pairs.length; i += 2) cells[index.get(pairs[i])] = field(pairs[i + 1]);
+  out.push(cells.join(","));
 }
 mkdirSync("/output", { recursive: true });
-writeFileSync("/output/" + name.replace(/\.in$/, ".out"), out.join("\n") + "\n");
+const outName = name.replace(/\.in$/, ".out");
+writeFileSync("/output/" + outName, out.join("\n") + "\n");
